@@ -7,7 +7,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-
+#define bsize 100
 
 int main(int argc, char** argv)
 {
@@ -18,7 +18,7 @@ int main(int argc, char** argv)
 
   
   int sockfd;
-  char buf[100];
+  char buf[bsize];
   struct sockaddr_in   receiverAddr;
   if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
   {
@@ -32,14 +32,13 @@ int main(int argc, char** argv)
   receiverAddr.sin_addr.s_addr = INADDR_ANY;
   int i;
   while(1){
-	  if( (i=fread(buf,1,100,fb)) == 0){
+	  if( (i=fread(buf,1,bsize,fb)) == 0){
 	clearerr(fb);
 	usleep(100);
 }
 else{
-buf[i-1]='\0';
+buf[i]='\0';
 sendto(sockfd, (const char *)buf, strlen(buf), 0, (const struct sockaddr *) &receiverAddr, sizeof(receiverAddr));
-if(strcmp(buf,"bye")==0){break;}
 }
 }
   close(sockfd);

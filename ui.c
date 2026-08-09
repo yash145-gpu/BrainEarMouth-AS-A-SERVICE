@@ -3,6 +3,7 @@
 #include<string.h>
 #include<stdlib.h>
 #include <unistd.h>
+#define bsize 100
 int main(int argc,char** argv){
 char * dirs = argv[1];
 char path[32];
@@ -18,7 +19,7 @@ int i,j;
 int r = fork();
 
 if(r==0){
-char rbuf[100];
+char rbuf[bsize];
 while(1){
 scanf("%s",rbuf);
 j=strlen(rbuf);
@@ -30,15 +31,15 @@ fwrite(rbuf,1,j,fbw);
 }
 }
 
-char buf[100];
+char buf[bsize];
 
 while(1){
 
-if( (i=fread(buf,1,100,fb)) == 0){
+if( (i=fread(buf,1,bsize,fb)) == 0){
         clearerr(fb);
 }
 else{
-buf[i]='\0';
+buf[i+1]='\0';
 fprintf(stdout,"\nMsg :%s\n",buf);
 fflush(stdout);
 }

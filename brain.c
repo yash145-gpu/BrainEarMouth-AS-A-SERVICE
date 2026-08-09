@@ -3,7 +3,8 @@
 #include<string.h>
 #include<stdlib.h>
 #include<unistd.h>
-
+#include <signal.h>
+#define bsize 100
 int main(int argc, char** argv){
 if(argc < 4)return -1;
 char* dirs=argv[1];
@@ -26,7 +27,7 @@ FILE* fwm = fopen(path,"a");
 char *eargs[] = {"ear.c",argv[1],argv[2], NULL}; 
 char *margs[] = {"mouth.c",argv[1],argv[3], NULL}; 
 char *uargs[] = {"ui.c",argv[1], NULL}; 
-char buf[100];
+char buf[bsize];
 int i = 0;
 int j = 0;
 
@@ -49,21 +50,27 @@ return 0;
 }
 
 while(1){
-if( (i=fread(buf,1,100,fe)) == 0){
+if( (i=fread(buf,1,bsize,fe)) == 0){
 	clearerr(fe);
 }
 else{
 buf[i]='\0';
-fprintf(fwu,"%s\n",buf);
+fprintf(fwu,"%s",buf);
 fflush(fwu);
+if(strcmp(buf,"bye")==0 || strcmp(buf,"bbye")==0){
+fprintf(fwm,"%s","bbye");
+fflush(fwm);
+usleep(100);
+kill(0,SIGTERM);
+}
 }
 
-if( (j=fread(buf,1,100,fu)) == 0){
+if( (j=fread(buf,1,bsize,fu)) == 0){
 	clearerr(fu);
 }
 else{
 buf[j]='\0';
-fprintf(fwm,"\n%s\n",buf);
+fprintf(fwm,"%s",buf);
 fflush(fwm);
 }
 

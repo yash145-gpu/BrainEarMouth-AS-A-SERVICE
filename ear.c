@@ -3,7 +3,7 @@
 #include<stdlib.h>
 #include<sys/socket.h>
 #include <netinet/in.h>
-
+#define bsize 100
 int main(int argc,char* argv[]){
     char* dirs=argv[1];
     char path[32];
@@ -17,7 +17,7 @@ int main(int argc,char* argv[]){
     struct sockaddr_in c;
     socklen_t l = sizeof(c);
     int n;
-    char buf[100];
+    char buf[bsize];
     while(1) {
 	n=recvfrom(sockfd, buf, sizeof(buf), 0, (struct sockaddr*)&c, &l);
 	if(n>0){
