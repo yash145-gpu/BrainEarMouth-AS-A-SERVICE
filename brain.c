@@ -57,12 +57,6 @@ else{
 buf[i]='\0';
 fprintf(fwu,"%s",buf);
 fflush(fwu);
-if(strcmp(buf,"bye")==0 || strcmp(buf,"bbye")==0){
-fprintf(fwm,"%s","bbye");
-fflush(fwm);
-usleep(100);
-kill(0,SIGTERM);
-}
 }
 
 if( (j=fread(buf,1,bsize,fu)) == 0){

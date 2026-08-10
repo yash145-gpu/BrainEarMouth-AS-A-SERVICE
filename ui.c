@@ -39,7 +39,7 @@ if( (i=fread(buf,1,bsize,fb)) == 0){
         clearerr(fb);
 }
 else{
-buf[i+1]='\0';
+buf[i]='\0';
 fprintf(stdout,"\nMsg :%s\n",buf);
 fflush(stdout);
 }
