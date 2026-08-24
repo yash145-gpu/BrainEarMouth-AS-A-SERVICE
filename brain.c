@@ -8,24 +8,9 @@
 
 #define bsize 100
 
-struct system{
-uint16_t port;
-uint16_t trc;
-uint16_t rvc;
-uint16_t tseq,rseq;
-};
-
-struct chunk{
-uint16_t meta;
-uint16_t size;
-unsigned char* payload;
-};
-
 int main(int argc, char** argv){
 
-	if(argc < 6)return -1;
 
-struct system this = {atoi(argv[2]),atoi(argv[4]),atoi(argv[5]),0,0};
 
 char* dirs=argv[1];
 char path[32];
