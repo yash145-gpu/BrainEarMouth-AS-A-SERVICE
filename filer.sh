@@ -1,6 +1,3 @@
-if [ "$#" -lt 2 ]; then
-    exit 1
-fi
 rm -rf $1
 rm -rf $2
 mkdir $1
