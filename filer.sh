@@ -1,13 +1,7 @@
-mkdir $1
-if [ "$#" -lt 1 ]; then
-    exit 1
-fi
-mkdir $1
-if [ $? -eq 0 ]; then
+rm "$1"/{E2B,B2M,B2U,U2B}
+rm "$2"/{E2B,B2M,B2U,U2B}
+mkdir $1 
+mkdir $2
 touch "$1"/{E2B,B2M,B2U,U2B}
-else
-	echo "issue or exists"
-	rm "$1"/{E2B,B2M,B2U,U2B}
-	touch "$1"/{E2B,B2M,B2U,U2B}
-	exit 1
-fi
+touch "$2"/{E2B,B2M,B2U,U2B}
+exit 0

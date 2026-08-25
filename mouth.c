@@ -1,4 +1,3 @@
-//M
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -8,37 +7,29 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #define bsize 100
-
 int main(int argc, char** argv)
 {
-  char* dirs=argv[1];
-    char path[32];
+  char* dirs=argv[1],buf[bsize],path[32];
     sprintf(path,"%s/%s",dirs,"B2M");
-    FILE* fb = fopen(path,"r");
-
-  
-  int sockfd;
-  char buf[bsize];
+  FILE* fb = fopen(path,"rb");
+  int sockfd,i;
   struct sockaddr_in   receiverAddr;
   if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
   {
     perror("socket failed");
     exit(EXIT_FAILURE);
   }
-
   memset(&receiverAddr, 0, sizeof(receiverAddr));
   receiverAddr.sin_family = AF_INET;
   receiverAddr.sin_port = htons(atoi(argv[2]));
   receiverAddr.sin_addr.s_addr = INADDR_ANY;
-  int i;
   while(1){
-	  if( (i=fread(buf,1,bsize,fb)) == 0){
+  if((i=fread(buf,1,bsize,fb)) == 0){
 	clearerr(fb);
-	usleep(100);
+	usleep(1000);
 }
 else{
-buf[i]='\0';
-sendto(sockfd, (const char *)buf, strlen(buf), 0, (const struct sockaddr *) &receiverAddr, sizeof(receiverAddr));
+sendto(sockfd, (const char *)buf,i, 0, (const struct sockaddr *) &receiverAddr, sizeof(receiverAddr));
 }
 }
   close(sockfd);
