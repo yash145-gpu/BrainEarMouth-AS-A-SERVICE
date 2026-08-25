@@ -5,47 +5,31 @@
 #include <unistd.h>
 #define bsize 100
 int main(int argc,char** argv){
-char * dirs = argv[1];
-char path[32];
+char * dirs = argv[1],path[32],buf[bsize],rbuf[bsize];
+
 sprintf(path,"%s/%s",dirs,"B2U");
-FILE* fb = fopen(path,"r");
-
+FILE* fb = fopen(path,"rb");
 sprintf(path,"%s/%s",dirs,"U2B");
-FILE* fbw = fopen(path,"a");
-
+FILE* fbw = fopen(path,"ab");
 printf("Started\n");
-
-int i,j;
-int r = fork();
+int i,j,r = fork();
 
 if(r==0){
-char rbuf[bsize];
 while(1){
-scanf("%s",rbuf);
-j=strlen(rbuf);
+fgets(rbuf,bsize,stdin);
+j = strlen(rbuf);
 if(j>0){
 fwrite(rbuf,1,j,fbw);
         fflush(fbw);
-
-}
-}
-}
-
-char buf[bsize];
+}}}
 
 while(1){
-
-if( (i=fread(buf,1,bsize,fb)) == 0){
-        clearerr(fb);
-}
+if((i=fread(buf,1,bsize,fb)) == 0)clearerr(fb);
 else{
 buf[i]='\0';
 fprintf(stdout,"\nMsg :%s\n",buf);
 fflush(stdout);
-}
-
-}
-
+}}
 return 0;
 }
 
