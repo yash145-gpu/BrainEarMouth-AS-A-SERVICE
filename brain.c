@@ -48,7 +48,7 @@ fwrite(buf,1,j,fwm);
 fflush(fwm);
 }
 
-if(!(i|j))usleep(1000);
+if(!(i&j))usleep(5000);
 }
 return 0;
 }
