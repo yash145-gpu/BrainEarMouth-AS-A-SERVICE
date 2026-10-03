@@ -2,8 +2,9 @@
 #include<stdlib.h>
 #include<sys/socket.h>
 #include <netinet/in.h>
-#define bsize 100
 int main(int argc,char* argv[]){
+    
+    int bsize= atoi(argv[3]);
     char* dirs=argv[1],path[32];
     sprintf(path,"%s/%s",dirs,"E2B");
     FILE* fbw = fopen(path,"a");
