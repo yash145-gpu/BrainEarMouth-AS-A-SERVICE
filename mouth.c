@@ -3,14 +3,19 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <string.h>
-#include "structs.h"
+#include "types.h"
 
 int main(int argc, char** argv)
 {
-	uint16_t bsize= (uint16_t)atoi(argv[2]);
-  char* dirs=argv[1],buf[bsize],path[64];
+    size_t bsize= (size_t)atoi(argv[2]);
+    char* dirs=argv[1],buf[bsize],path[100];
     sprintf(path,"%s/%s",dirs,"B2M");
-  FILE* fb = fopen(path,"rb");
+      FILE* fb = fopen(path,"r+b");
+     setvbuf(fb, NULL, _IONBF, 0);
+     cirq cq = {32,bsize,fb,0,0};
+
+
+
 int sockfd,i;
 if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
   {
@@ -25,18 +30,14 @@ if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
 
 Msg msg;
 while(1){
-    if((i=fread(&msg, 1, sizeof(msg), fb)) == 0){
-        clearerr(fb);
-        usleep(5000);
-    }
-    else{
+	if(!GET(buf,bsize,&cq))usleep(10000);
+	else{
+	memcpy(&msg,buf,sizeof(msg));
         receiverAddr.sin_port = htons(msg.des);
-        for(i=0; i<sizeof(msg); i++){
-            buf[i] = *((unsigned char*)&msg+i);
-        }
-        i += fread(buf+sizeof(msg),1, msg.size, fb); 
-        sendto(sockfd, (const char *)buf, i, 0, (const struct sockaddr *) &receiverAddr, sizeof(receiverAddr));
-    }
+        sendto(sockfd, (const char *)buf, msg.size+sizeof(msg), 0, (const struct sockaddr *) &receiverAddr, sizeof(receiverAddr));
+	}
+ 
+ 
   }
 
 close(sockfd);

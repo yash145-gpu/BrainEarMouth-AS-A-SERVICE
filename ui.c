@@ -1,82 +1,85 @@
 //UI
-#include"structs.h"
+#include"types.h"
+
 int main(int argc,char** argv){
 
-uint16_t tsize = atoi(argv[3]);
+uint16_t tsize = atoi(argv[3])-sizeof(Msg);
 uint16_t rsize = atoi(argv[2]);
 char * dirs = argv[1],path[64],rbuf[rsize];
 
 sprintf(path,"%s/%s",dirs,"B2U");
-FILE* fb = fopen(path,"rb");
+      FILE* fb = fopen(path,"r+b");
+     setvbuf(fb, NULL, _IONBF, 0);
+     cirq cqr = {32,rsize,fb,0,0};
+
 sprintf(path,"%s/%s",dirs,"U2B");
-FILE* fbw = fopen(path,"ab");
+      FILE* fbw = fopen(path,"r+b");
+     setvbuf(fbw, NULL, _IONBF, 0);
+     cirq cqw = {32,tsize+sizeof(Msg),fbw,0,0};
+
 printf("Started\n");
+
 uint16_t i,j,k;
+uint16_t port;
 
 if(fork()==0){
-Msgtype mt;
+Msg msg;
 char tbuf[tsize];
 char ch,c;
 while(1){
-printf("\n\nSelect mode\ndef : Broadcast\n@ : DM\n");
+printf("\n\nSelect mode\ndef : Broadcast\n@ : DM\n# : FILE\n");
 ch = getchar();
 while ((c = getchar()) != '\n' && c != EOF);
-mt.size=0;	
+msg.size=0;	
 switch(ch){
 
-	case '@': printf("\nPort\n");
-		uint16_t port;
-	      	scanf(" %hu",&port);
+	case '@':
+		printf("\nPort?\n");
+	      	scanf(" %hu",&msg.des);
 		getchar();
-		mt.type=0x81;
-		fgets(tbuf,tsize,stdin);
-		for(int i=0;i<tsize;i++){
-			if(tbuf[i]=='\n'){
-			   mt.size=i;
-			   break;
-			}
-		}
-		if(!(mt.size<=1)){
-		fwrite(&mt,sizeof(mt),1,fbw);
-		fwrite(&port,2,1,fbw);
-		}
+		msg.type = 0x81;
+		fgets(tbuf+sizeof(msg),tsize,stdin);
 		break;
-	
+	case '#':
+		printf("\nPort?\n");
+	      	scanf(" %hu",&msg.des);
+		getchar();
+		msg.type=FYLE;
+		printf("\nFILE name\n");
+		fgets(tbuf+sizeof(msg),tsize,stdin);
+		break;
 	default : 
-		fgets(tbuf,tsize,stdin);
-		for(int i=0;i<tsize;i++){
-			if(tbuf[i]=='\n'){
-			   mt.size=i;
-			   break;
-			}
-		}
-		printf("\n%u\n",mt.size);
-		mt.type = 0x80;
-		if(!(mt.size<=1))fwrite(&mt,sizeof(mt),1,fbw);
+		msg.type = 0x80;
+		fgets(tbuf+sizeof(msg),tsize,stdin);
 		break;
-
 	}
 
-if(mt.size>1){
-fwrite(tbuf,1,mt.size,fbw);
-fflush(fbw);
+for(int i=sizeof(Msg);i<tsize;i++){
+	if(tbuf[i]=='\n'||tbuf[i]=='\0'){
+	msg.size=i-sizeof(msg);
+	break;
+	}
+}
+
+if(msg.size>0){
+//msg.src=self->port;
+memcpy(tbuf,&msg,sizeof(msg));
+PRD(tbuf,tsize,&cqw);
 }}}
 
-uint16_t meta[2];
+Msg msg;
 
 while(1){
-if((i=fread(meta,2,2,fb)) != 2){
-	clearerr(fb); 
-	usleep(5000);
+if(!GET(rbuf,rsize,&cqr)){
+	usleep(10000);
 }
 else{
-int n = fread(rbuf,1,(meta[1]<rsize)?meta[1]:rsize,fb);
-fprintf(stdout,"\nSystem %u :",meta[0]);
-fwrite(rbuf,1,n,stdout);
+memcpy(&msg,rbuf,sizeof(msg));
+fprintf(stdout,"\nSystem %u :",msg.src);
+fwrite(rbuf+sizeof(msg),1,(msg.size<rsize)?msg.size:rsize,stdout);
 fflush(stdout);
 }
 
 }
 return 0;
 }
-
