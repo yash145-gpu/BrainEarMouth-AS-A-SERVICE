@@ -2,8 +2,9 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <string.h>
-#include "types.h"
+#include"types.h"
+#include"cirq.c"
+
 
 int main(int argc, char** argv)
 {

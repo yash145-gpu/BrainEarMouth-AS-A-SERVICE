@@ -1,6 +1,7 @@
 #include<sys/socket.h>
 #include<netinet/in.h>
 #include"types.h"
+#include"cirq.c"
 
 int main(int argc,char* argv[]){
     
@@ -27,7 +28,6 @@ int main(int argc,char* argv[]){
 	}
 	    if(getppid() == 1) _exit(0);
     }
->>>>>>> main
 return 0;
 }
 
