@@ -2,8 +2,9 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <string.h>
-#include "types.h"
+#include"types.h"
+#include"cirq.c"
+
 
 int main(int argc, char** argv)
 {
@@ -13,8 +14,6 @@ int main(int argc, char** argv)
       FILE* fb = fopen(path,"r+b");
      setvbuf(fb, NULL, _IONBF, 0);
      cirq cq = {32,bsize,fb,0,0};
-
-
 
 int sockfd,i;
 if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
