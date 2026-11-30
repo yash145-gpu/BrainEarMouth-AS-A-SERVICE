@@ -1,9 +1,19 @@
 #include "types.h"
+#include "cirq.c"
+#include "bitmaps.c"
+#include "lists.c"
+#include "clk.c"
+#include "postman.c"
 
 FILE * openpath(char * fname,char *mode,char* dir){
     char path[100];
     sprintf(path,"%s/%s",dir,fname);
     FILE* fp = fopen(path, mode);
+    return fp;
+}
+
+FILE * opencirq(char * fname,char *mode,char* dir){
+    FILE* fp = openpath(fname, mode,dir);
     setvbuf(fp, NULL, _IONBF, 0);
     size_t zero[2]={0};
     fwrite(zero,sizeof(size_t),2,fp);
@@ -22,10 +32,10 @@ int main(int argc, char *argv[]){
     unsigned char rbuf[me.rx], tbuf[me.tx], ubuf[me.rx], mbuf[me.tx];
     char *dirs = argv[1];
 
-    FILE* fwm = openpath("B2M","r+b",dirs);
-    FILE* fwu = openpath("B2U","r+b",dirs);
-    FILE* fe = openpath("E2B","r+b",dirs);
-    FILE* fu = openpath("U2B","r+b",dirs);
+    FILE* fwm = opencirq("B2M","r+b",dirs);
+    FILE* fwu = opencirq("B2U","r+b",dirs);
+    FILE* fe = opencirq("E2B","r+b",dirs);
+    FILE* fu = opencirq("U2B","r+b",dirs);
 
     cirq cqmw = {32,txx,fwm,0,0}; 
     cirq cquw = {32,rxx,fwu,0,0}; 
@@ -175,12 +185,9 @@ int main(int argc, char *argv[]){
                 }
             }
         }
-
-        check(&cqmw);
-            fflush(stdout); 
-        if(idle) usleep(10000);
-        
-        
+        checklists(&cqmw);
+        fflush(stdout); 
+        if(idle)usleep(10000);
     }
     return 0;
 }
